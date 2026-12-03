@@ -35,18 +35,24 @@ use OCA\SalatTime\Service\CalculationService;
 use OCA\SalatTime\Tools\Helper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\IL10N;
 
 class HijriBackgroundJob extends TimedJob {
 	/** @var CalculationService */
 	protected $calculationService;
 
+	/** @var IL10N */
+	protected $l10n;
+
 	public function __construct(ITimeFactory $timeFactory,
-		CalculationService $calculationService) {
+		CalculationService $calculationService,
+		IL10N $l10n) {
 		parent::__construct($timeFactory);
 		// Run once a day
 		$this->setInterval(60 * 60 * 24);
 
 		$this->calculationService = $calculationService;
+		$this->l10n = $l10n;
 	}
 
 	protected function run($arguments) {
@@ -72,7 +78,7 @@ class HijriBackgroundJob extends TimedJob {
 		$adjustments = $this->calculationService->getConfigAdjustments($uid);
 		$date = new DateTime('', new DateTimeZone('UTC'));
 		$curtime = strtotime($date->format('d-m-Y H:i:s'));
-		$hijri = new HijriDate($curtime);
+		$hijri = new HijriDate($curtime, $this->l10n);
 		$hijri->tune($adjustments['Day'], $adjustments['NMA']);
 		if ($hijri->get_day() == 29) {
 			$output = null;
@@ -95,7 +101,7 @@ class HijriBackgroundJob extends TimedJob {
 			}
 			$adjust = (int)$output[0];
 			$curtime = strtotime($date->format('d-m-Y H:i:s'));
-			$hijri = new HijriDate($curtime);
+			$hijri = new HijriDate($curtime, $this->l10n);
 			$hijri->tune($adjustments['Day'], $adjustments['NMA']);
 			if (($adjust == 0) && ($hijri->get_day() == 1)) {
 				$adjustments['NMA'] = -$hijri->get_month();
