@@ -1,6 +1,6 @@
 {
 	"name": "salattime",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Salat Time for Nextcloud",
 	"private": true,
 	"scripts": {

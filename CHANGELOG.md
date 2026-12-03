@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+### Fixed
+- Auto Adjustment of Hijri Date not working in the background
+
 ## 1.0.0
 ### Added
 - New look for APP

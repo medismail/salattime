@@ -126,6 +126,7 @@ source:
 	--exclude="../$(app_name)/build" \
 	--exclude="../$(app_name)/js/node_modules" \
 	--exclude="../$(app_name)/node_modules" \
+    --exclude="../$(app_name)/dist" \
 	--exclude="../$(app_name)/*.log" \
 	--exclude="../$(app_name)/js/*.log" \
 
@@ -158,6 +159,7 @@ appstore:
 	--exclude="../$(app_name)/js/.*" \
 	--exclude="../$(app_name)/webpack.js" \
 	--exclude="../$(app_name)/stylelint.config.js" \
+    --exclude="../$(app_name)/dist" \
 	--exclude="../$(app_name)/src" \
 	../$(app_name)
 
