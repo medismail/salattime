@@ -32,11 +32,10 @@ class HijriDate {
 		}
 		$this->time = $time;
 		$this->hijri = $this->GregorianToHijri($time);
-		if ($l) {
-			$this->l10n = $l;
-		} else {
-			$this->l10n = new IL10N();
+		if ($l === null) {
+			throw new \InvalidArgumentException('The IL10N service must be provided.');
 		}
+		$this->l10n = $l;
 	}
 
 	public function get_date() {
