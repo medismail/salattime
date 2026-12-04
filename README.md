@@ -1,5 +1,5 @@
 # Salat Time
- * 5 muslim daily prayer times
+ * 5 Muslim daily prayer times
  * Hijri date
  * Qibla direction 
  * Adhan notification
