@@ -277,7 +277,7 @@ class Calendar extends ExternalCalendar {
 		$this->objectData[$date][$salat]['Summary'] = $this->l10n->t('Salat %s', [$tSalat]);
 		$endDate->setTimezone(new \DateTimeZone($config['TimeZone']));
 		$eDate->setTimezone(new \DateTimeZone($config['TimeZone']));
-		$this->objectData[$date][$salat]['Description'] = $this->l10n->t('The Adhan for salat %s is at %s, the prayer time ends at %s.', [$tSalat, $eDate->format($config['TimeFormat']) . $config['suffixes'][$eDate->format('a')], $endDate->format($config['TimeFormat']) . $config['suffixes'][$endDate->format('a')]]) . chr(0x0D) . chr(0x0A) . $this->l10n->t('Performing prayers is a duty on the believers at the appointed times.');
+		$this->objectData[$date][$salat]['Description'] = $this->l10n->t('The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s.', [$tSalat, $eDate->format($config['TimeFormat']) . $config['suffixes'][$eDate->format('a')], $endDate->format($config['TimeFormat']) . $config['suffixes'][$endDate->format('a')]]) . chr(0x0D) . chr(0x0A) . $this->l10n->t('Performing prayers is a duty on the believers at the appointed times.');
 		$this->objectData[$date][$salat]['Duration'] = 'PT10M';
 		$this->objectData[$date][$salat]['Transp'] = 'OPAQUE';
 		$this->objectData[$date][$salat]['Location'] = $config['Location'];
@@ -310,7 +310,7 @@ class Calendar extends ExternalCalendar {
 		$this->objectData[$date]['hijri']['DTStartValue'] = 'DATE';
 		$this->objectData[$date]['hijri']['DTStamp'] = $eData[0];
 		$this->objectData[$date]['hijri']['Summary'] = $eData[2] . $spday;
-		$this->objectData[$date]['hijri']['Description'] = $this->l10n->t('Today is: %s %s %s %s', [$eData[1], $eData[2], $eData[3], $eData[5]]);
+		$this->objectData[$date]['hijri']['Description'] = $this->l10n->t('Today is: %1$s %2$s %3$s %4$s', [$eData[1], $eData[2], $eData[3], $eData[5]]);
 		$this->objectData[$date]['hijri']['Duration'] = 'P1D';
 		$this->objectData[$date]['hijri']['Transp'] = 'TRANSPARENT';
 		$this->objectData[$date]['hijri']['Location'] = '';
