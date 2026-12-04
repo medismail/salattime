@@ -216,7 +216,7 @@ class Calendar extends ExternalCalendar {
 		if (preg_match('/^(Fajr|Dhuhr|Asr|Maghrib|Isha)_(\d{8})\.ics$/D', $name, $parts) === 1) {
 			$event = $parts[1];
 			$date = $parts[2];
-		} elseif (preg_match('/^(hijri)_(\d{4}-\d{2}-\d{2})\.ics$/D', $name, $parts) === 1) {
+		} elseif (preg_match('/^(hijri)_(\d{8})\.ics$/D', $name, $parts) === 1) {
 			$event = $parts[1];
 			$date = $parts[2];
 		} else {
