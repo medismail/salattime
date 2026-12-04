@@ -167,7 +167,7 @@ class CalendarObject implements \Sabre\CalDAV\ICalendarObject, \Sabre\DAVACL\IAC
 			return [$parts[1], $parts[2]];
 		}
 
-		if (preg_match('/^(hijri)_(\d{4}-\d{2}-\d{2})\.ics$/D', $name, $parts) === 1) {
+		if (preg_match('/^(hijri)_(\d{8})\.ics$/D', $name, $parts) === 1) {
 			return [$parts[1], $parts[2]];
 		}
 
