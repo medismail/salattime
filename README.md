@@ -5,7 +5,7 @@
  * Adhan notification
  * DAV Calendar Integration
  * Widget on Dashboard
- * and many others useful informations.
+ * and much more useful information.
 
 ![](img/salattime.png)
 
