@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+### Changed
+- Daily snapshots: Cache complete prayer calculations for each UTC date, with a 24-hour TTL.
+- Cache reuse: Calculate only missing dates, batching consecutive dates together.
+- No partial overwrites: Store individual DAV events under separate cache keys.
+- Query optimization: Remove redundant prayer-calendar query caching while retaining Hijri query caching.
+- Correct filtering: Include events that overlap the requested time range, respecting their 10-minute duration.
+- DAV compatibility: Fix getChild(), getChildren() and missing-resource handling.
+- Cache versioning: Prevent reuse of old, potentially incomplete cache entries.
+
 ## 1.0.1
 ### Fixed
 - Auto Adjustment of Hijri Date not working in the background
