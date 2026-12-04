@@ -8,7 +8,7 @@
  *
  * @copyright Copyright (c) 2024 Mohamed-Ismail MEJRI
  *
- * @license GNU AGPL version 3 or any later version
+ * @license GNU Affero General Public License version 3 or any later version
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
@@ -37,19 +37,14 @@ use Sabre\CalDAV\Xml\Property\SupportedCalendarComponentSet;
 use Sabre\DAV\PropPatch;
 
 class Calendar extends ExternalCalendar {
-	/** @const TIME_FORMAT_ISO8601 */
 	private const TIME_FORMAT_ISO8601 = 'iso8601';
-
-	/** @const HOURS_13_TO_SECONDS */
 	private const HOURS_13_TO_SECONDS = 46800;
+	private const QUERY_CACHE_TTL_SECONDS = 3300;
+	private const EVENT_CACHE_TTL_SECONDS = 86400;
+	private const DAY_SNAPSHOT_CACHE_TTL_SECONDS = 86400;
+	private const CACHE_SCHEMA_VERSION = 'v2';
 
-	/** @const CACHE_TTL_SECONDS */
-	private const CACHE_TTL_SECONDS = 3600;
-
-	/** @const prayertimeCalendar */
 	private const prayertimeCalendar = 'prayertime-cal';
-
-	/** @const hijriCalendar */
 	private const hijriCalendar = 'hijri-cal';
 
 	/** @var string */
@@ -101,11 +96,10 @@ class Calendar extends ExternalCalendar {
 	}
 
 	public function propPatch(PropPatch $propPatch) {
-		// We can just return here and let oc_properties handle everything
+		// A backend should provide at least minimum properties.
 	}
 
 	public function getProperties($properties) {
-		// A backend should provide at least minimum properties
 		return [
 			'{DAV:}displayname' => $this->l10n->t('Salat Time') . ': ' . $this->calendarName,
 			'{http://apple.com/ns/ical/}calendar-color' => $this->calendarColor,
@@ -156,15 +150,24 @@ class Calendar extends ExternalCalendar {
 
 	public function calendarQuery(array $filters) {
 		$timeRange = $this->extractTimeRange($filters);
-		$startDateTime = new \DateTime('', new \DateTimezone('UTC'));
+		$startDateTime = new \DateTime('now', new \DateTimezone('UTC'));
 		$endDateTime = new \DateTime('next year', new \DateTimezone('UTC'));
-		if ($timeRange !== null && $timeRange['start']) {
+
+		if ($timeRange !== null && !empty($timeRange['start'])) {
 			$startDateTime->setTimestamp($timeRange['start']->getTimestamp());
 		}
-		if ($timeRange !== null && $timeRange['end']) {
+		if ($timeRange !== null && !empty($timeRange['end'])) {
 			$endDateTime->setTimestamp($timeRange['end']->getTimestamp());
 		}
 
+		// Prayer-time queries use complete per-day snapshots. A separate query
+		// cache is unnecessary and can become inconsistent with object data.
+		if ($this->calendarUri === self::prayertimeCalendar) {
+			return $this->getSTCalendarObjectsFromTimeRange($startDateTime, $endDateTime);
+		}
+
+		// Keep query caching for the Hijri calendar. Its data is independent of
+		// the prayer-time daily snapshots.
 		$queryCacheKey = $this->getQueryCacheKey($startDateTime, $endDateTime);
 		$cachedQuery = $this->cache->get($queryCacheKey);
 		if (is_array($cachedQuery)) {
@@ -172,58 +175,69 @@ class Calendar extends ExternalCalendar {
 		}
 
 		$co = [];
-		if ($this->calendarUri == self::prayertimeCalendar) {
-			$co = $this->getSTCalendarObjectsFromTimeRange($startDateTime, $endDateTime);
-		} elseif ($this->calendarUri == self::hijriCalendar) {
+		if ($this->calendarUri === self::hijriCalendar) {
 			$co = $this->getHDCalendarObjectsFromTimeRange($startDateTime, $endDateTime);
 		}
 
-		$this->cache->set($queryCacheKey, $co, self::CACHE_TTL_SECONDS);
+		$this->cache->set($queryCacheKey, $co, self::QUERY_CACHE_TTL_SECONDS);
 		return $co;
 	}
 
 	public function getChildren() {
-		// Get the list of calendar entries
-		$children = ['salat_00000000.ics'];
+		$startDateTime = new \DateTime('now', new \DateTimezone('UTC'));
+		$endDateTime = clone $startDateTime;
+		$endDateTime->modify('+1 year');
 
-		// Obtain the calendar objects for each of them
-		//$children = array_map(function ($childName) use ($this) { return $this->getChild($childName); });
+		if ($this->calendarUri === self::prayertimeCalendar) {
+			$names = $this->getSTCalendarObjectsFromTimeRange($startDateTime, $endDateTime);
+		} elseif ($this->calendarUri === self::hijriCalendar) {
+			$names = $this->getHDCalendarObjectsFromTimeRange($startDateTime, $endDateTime);
+		} else {
+			return [];
+		}
+
+		$children = [];
+		foreach (array_unique($names) as $name) {
+			$children[] = $this->getChild($name);
+		}
 
 		return $children;
 	}
 
 	public function getChild($name) {
-		if ($this->childExists($name)) {
-			return new CalendarObject($this, $name);
+		if (!$this->childExists($name)) {
+			throw new \Sabre\DAV\Exception\NotFound('Calendar object not found');
 		}
+
+		return new CalendarObject($this, $name);
 	}
 
 	public function childExists($name) {
-		//return preg_match('/^salat_\d{4}-\d{2}-\d{2}\.ics$/', $name);
-		$parts = explode('_', substr($name, 0, -4));
-		if (count($parts) !== 2) {
+		if (preg_match('/^(Fajr|Dhuhr|Asr|Maghrib|Isha)_(\d{8})\.ics$/D', $name, $parts) === 1) {
+			$event = $parts[1];
+			$date = $parts[2];
+		} elseif (preg_match('/^(hijri)_(\d{4}-\d{2}-\d{2})\.ics$/D', $name, $parts) === 1) {
+			$event = $parts[1];
+			$date = $parts[2];
+		} else {
 			return false;
 		}
 
-		$event = $parts[0];
-		$date = $parts[1];
 		if (isset($this->objectData[$date][$event])) {
 			return true;
 		}
 
-		$cacheValue = $this->cache->get($this->getObjectCacheKey($date));
-		if (is_array($cacheValue)) {
-			$this->objectData[$date] = $cacheValue;
-			return isset($this->objectData[$date][$event]);
+		$eventData = $this->cache->get($this->getEventCacheKey($name));
+		if (!is_array($eventData) || !$this->isValidEventData($eventData)) {
+			return false;
 		}
 
-		return false;
+		$this->objectData[$date][$event] = $eventData;
+		return true;
 	}
 
 	public function createFile($name, $data = null) {
-		return null;
-		// return "\"$etag\"";
-		//// ('Creating a new entry is not implemented');
+		throw new \Sabre\DAV\Exception\Forbidden('This calendar is read-only');
 	}
 
 	public function getLastModified() {
@@ -231,68 +245,245 @@ class Calendar extends ExternalCalendar {
 	}
 
 	public function delete() {
-		return null;
+		throw new \Sabre\DAV\Exception\Forbidden('This calendar is read-only');
 	}
 
 	public function getEventData(string $date, string $event): array {
+		if (!isset($this->objectData[$date][$event])) {
+			throw new \Sabre\DAV\Exception\NotFound('Calendar object data not found');
+		}
+
 		return $this->objectData[$date][$event];
 	}
 
+	/**
+	 * Return matching prayer events while keeping complete daily calculation
+	 * snapshots in cache. The +/-13 hour extension covers prayer events whose
+	 * UTC date differs from the calculation date due to longitude.
+	 */
 	private function getSTCalendarObjectsFromTimeRange(\DateTime $startDateTime, \DateTime $endDateTime): array {
-		$extendStartDateTime = new \DateTime('', new \DateTimezone('UTC'));
-		$extendEndDateTime = new \DateTime('', new \DateTimezone('UTC'));
-		$extendStartDateTime->setTimestamp($startDateTime->getTimestamp() - self::HOURS_13_TO_SECONDS);
-		$extendEndDateTime->setTimestamp($endDateTime->getTimestamp() + self::HOURS_13_TO_SECONDS);
-		$config = $this->getConfigSettings(basename($this->principalUri));
-		$times = $this->calculationService->getPrayerTimesFromDate(basename($this->principalUri), $extendStartDateTime, $extendEndDateTime, self::TIME_FORMAT_ISO8601);
+		$extendStartDateTime = clone $startDateTime;
+		$extendEndDateTime = clone $endDateTime;
+		$extendStartDateTime->modify('-' . self::HOURS_13_TO_SECONDS . ' seconds');
+		$extendEndDateTime->modify('+' . self::HOURS_13_TO_SECONDS . ' seconds');
+
+		// Prayer-time calculations are date-based. Normalize the calculation
+		// dates so repeated 15-minute requests reuse exactly the same snapshot.
+		$extendStartDateTime->setTime(0, 0, 0);
+		$extendEndDateTime->setTime(0, 0, 0);
+
+		$userId = basename($this->principalUri);
+		$config = $this->getConfigSettings($userId);
+		$timesByDate = $this->getCachedPrayerTimesFromDateRange(
+			$userId,
+			$extendStartDateTime,
+			$extendEndDateTime
+		);
+
 		$salawat = [CalculationService::FAJR, 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 		$salatEndTime = ['Sunrise', 'Asr', 'Maghrib', 'Isha', 'Lastthird'];
-		$lastId = count($times) - 2;
 		$co = [];
-		foreach ($times as $id => $dayTime) {
-			foreach ($salawat as $in => $salat) {
-				$eDate = new \DateTime($dayTime[$salat]);
-				if ($lastId < 3) {
-					if (($eDate > $startDateTime) && ($eDate < $endDateTime)) {
-						$endDate = new \DateTime($dayTime[$salatEndTime[$in]]);
-						$co[] = $this->fillSTCalendarObjectData($salat, $eDate, $endDate, $config);
-					}
-				} elseif (($id < $lastId) && (($id > 1) || ($eDate > $startDateTime)) || (($id >= $lastId) && ($eDate < $endDateTime))) {
-					$endDate = new \DateTime($dayTime[$salatEndTime[$in]]);
-					$co[] = $this->fillSTCalendarObjectData($salat, $eDate, $endDate, $config);
+
+		foreach ($timesByDate as $dayTime) {
+			foreach ($salawat as $index => $salat) {
+				if (!isset($dayTime[$salat], $dayTime[$salatEndTime[$index]])) {
+					continue;
+				}
+
+				$eventStart = new \DateTime($dayTime[$salat], new \DateTimezone('UTC'));
+				$eventEnd = clone $eventStart;
+				$eventEnd->modify('+10 minutes');
+
+				// Generate and cache every prayer, not only the event selected
+				// by this particular CalDAV time range.
+				$endDate = new \DateTime($dayTime[$salatEndTime[$index]], new \DateTimezone('UTC'));
+				$eventName = $this->fillSTCalendarObjectData(
+					$salat,
+					clone $eventStart,
+					$endDate,
+					$config
+				);
+
+				// RFC 4791 time-range matching is based on event overlap.
+				if ($eventStart < $endDateTime && $eventEnd > $startDateTime) {
+					$co[] = $eventName;
 				}
 			}
 		}
-		$this->updateCache();
 
-		return $co;
+		$this->updateCache();
+		return array_values(array_unique($co));
+	}
+
+	/**
+	 * Get cached daily prayer calculations and calculate only missing dates.
+	 * Missing consecutive dates are calculated in batches to avoid creating a
+	 * PrayerTimes instance for every day in a large calendar query.
+	 */
+	private function getCachedPrayerTimesFromDateRange(string $userId, \DateTime $startDateTime, \DateTime $endDateTime): array {
+		$dateRange = new \DatePeriod(
+			$startDateTime,
+			new \DateInterval('P1D'),
+			$endDateTime,
+			\DatePeriod::INCLUDE_END_DATE
+		);
+
+		$timesByDate = [];
+		$missingDates = [];
+
+		foreach ($dateRange as $date) {
+			$dateKey = $date->format('Ymd');
+			$cachedTimes = $this->cache->get($this->getDaySnapshotCacheKey($dateKey));
+
+			if ($this->isCompletePrayerDay($cachedTimes)) {
+				$timesByDate[$dateKey] = $cachedTimes;
+			} else {
+				$missingDates[] = clone $date;
+			}
+		}
+
+		$runStart = null;
+		$runEnd = null;
+
+		foreach ($missingDates as $date) {
+			if ($runStart === null) {
+				$runStart = clone $date;
+				$runEnd = clone $date;
+				continue;
+			}
+
+			$nextDate = clone $runEnd;
+			$nextDate->modify('+1 day');
+
+			if ($date->format('Ymd') === $nextDate->format('Ymd')) {
+				$runEnd = clone $date;
+				continue;
+			}
+
+			$this->calculateAndCachePrayerDates($userId, $runStart, $runEnd, $timesByDate);
+			$runStart = clone $date;
+			$runEnd = clone $date;
+		}
+
+		if ($runStart !== null && $runEnd !== null) {
+			$this->calculateAndCachePrayerDates($userId, $runStart, $runEnd, $timesByDate);
+		}
+
+		ksort($timesByDate);
+		return $timesByDate;
+	}
+
+	private function calculateAndCachePrayerDates(string $userId, \DateTime $startDateTime, \DateTime $endDateTime, array &$timesByDate): void {
+		$calculatedDays = $this->calculationService->getPrayerTimesFromDate(
+			$userId,
+			clone $startDateTime,
+			clone $endDateTime,
+			self::TIME_FORMAT_ISO8601
+		);
+
+		$date = clone $startDateTime;
+		foreach ($calculatedDays as $dayTime) {
+			$dateKey = $date->format('Ymd');
+			if ($this->isCompletePrayerDay($dayTime)) {
+				$this->cache->set(
+					$this->getDaySnapshotCacheKey($dateKey),
+					$dayTime,
+					self::DAY_SNAPSHOT_CACHE_TTL_SECONDS
+				);
+				$timesByDate[$dateKey] = $dayTime;
+			}
+			$date->modify('+1 day');
+		}
+	}
+
+	private function isCompletePrayerDay($dayTime): bool {
+		if (!is_array($dayTime)) {
+			return false;
+		}
+
+		$requiredTimes = [
+			CalculationService::FAJR,
+			'Sunrise',
+			'Dhuhr',
+			'Asr',
+			'Maghrib',
+			'Isha',
+			'Lastthird',
+		];
+
+		foreach ($requiredTimes as $timeName) {
+			if (!isset($dayTime[$timeName]) || !is_string($dayTime[$timeName]) || $dayTime[$timeName] === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private function isValidEventData(array $eventData): bool {
+		$requiredProperties = [
+			'DTStart',
+			'DTStamp',
+			'DTStartValue',
+			'Summary',
+			'Description',
+			'Duration',
+			'Transp',
+			'Location',
+			'Geo',
+		];
+
+		foreach ($requiredProperties as $property) {
+			if (!array_key_exists($property, $eventData)) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	private function fillSTCalendarObjectData(string $salat, \DateTime $eDate, \DateTime $endDate, array $config): string {
 		$date = $eDate->format('Ymd');
 		$tSalat = $this->l10n->t($salat);
-		$this->objectData[$date][$salat]['DTStart'] = $eDate->format('Ymd\THis\Z');
-		$this->objectData[$date][$salat]['DTStamp'] = $this->objectData[$date][$salat]['DTStart'];
-		$this->objectData[$date][$salat]['DTStartValue'] = 'DATE-TIME';
-		$this->objectData[$date][$salat]['Summary'] = $this->l10n->t('Salat %s', [$tSalat]);
+
+		$this->objectData[$date][$salat] = [
+			'DTStart' => $eDate->format('Ymd\THis\Z'),
+			'DTStamp' => $eDate->format('Ymd\THis\Z'),
+			'DTStartValue' => 'DATE-TIME',
+		];
+
 		$endDate->setTimezone(new \DateTimeZone($config['TimeZone']));
 		$eDate->setTimezone(new \DateTimeZone($config['TimeZone']));
-		$this->objectData[$date][$salat]['Description'] = $this->l10n->t('The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s.', [$tSalat, $eDate->format($config['TimeFormat']) . $config['suffixes'][$eDate->format('a')], $endDate->format($config['TimeFormat']) . $config['suffixes'][$endDate->format('a')]]) . chr(0x0D) . chr(0x0A) . $this->l10n->t('Performing prayers is a duty on the believers at the appointed times.');
+
+		$this->objectData[$date][$salat]['Summary'] = $this->l10n->t('Salat %s', [$tSalat]);
+		$this->objectData[$date][$salat]['Description'] = $this->l10n->t(
+			'The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s.',
+			[
+				$tSalat,
+				$eDate->format($config['TimeFormat']) . $config['suffixes'][$eDate->format('a')],
+				$endDate->format($config['TimeFormat']) . $config['suffixes'][$endDate->format('a')],
+			]
+		) . chr(0x0D) . chr(0x0A) . $this->l10n->t('Performing prayers is a duty on the believers at the appointed times.');
+
 		$this->objectData[$date][$salat]['Duration'] = 'PT10M';
 		$this->objectData[$date][$salat]['Transp'] = 'OPAQUE';
 		$this->objectData[$date][$salat]['Location'] = $config['Location'];
 		$this->objectData[$date][$salat]['Geo'] = $config['Geo'];
+
 		return "{$salat}_{$date}.ics";
 	}
 
 	private function getHDCalendarObjectsFromTimeRange(\DateTime $startDateTime, \DateTime $endDateTime): array {
-		$extendStartDateTime = new \DateTime('', new \DateTimezone('UTC'));
-		$extendEndDateTime = new \DateTime('', new \DateTimezone('UTC'));
-		$extendStartDateTime->setTimestamp($startDateTime->getTimestamp());
-		$extendEndDateTime->setTimestamp($endDateTime->getTimestamp());
-		$times = $this->calculationService->getHijriDatesFromDate(basename($this->principalUri), $extendStartDateTime, $extendEndDateTime);
+		$extendStartDateTime = clone $startDateTime;
+		$extendEndDateTime = clone $endDateTime;
+		$times = $this->calculationService->getHijriDatesFromDate(
+			basename($this->principalUri),
+			$extendStartDateTime,
+			$extendEndDateTime
+		);
+
 		$co = [];
-		foreach ($times as $id => $dayData) {
+		foreach ($times as $dayData) {
 			$spday = '';
 			if ($dayData[6]) {
 				$spday = ' (' . $dayData[6] . ')';
@@ -306,67 +497,73 @@ class Calendar extends ExternalCalendar {
 
 	private function fillHDCalendarObjectData(array $eData, string $spday): string {
 		$date = explode('T', $eData[0])[0];
-		$this->objectData[$date]['hijri']['DTStart'] = $date;
-		$this->objectData[$date]['hijri']['DTStartValue'] = 'DATE';
-		$this->objectData[$date]['hijri']['DTStamp'] = $eData[0];
-		$this->objectData[$date]['hijri']['Summary'] = $eData[2] . $spday;
-		$this->objectData[$date]['hijri']['Description'] = $this->l10n->t('Today is: %1$s %2$s %3$s %4$s', [$eData[1], $eData[2], $eData[3], $eData[5]]);
-		$this->objectData[$date]['hijri']['Duration'] = 'P1D';
-		$this->objectData[$date]['hijri']['Transp'] = 'TRANSPARENT';
-		$this->objectData[$date]['hijri']['Location'] = '';
-		$this->objectData[$date]['hijri']['Geo'] = '';
+		$this->objectData[$date]['hijri'] = [
+			'DTStart' => $date,
+			'DTStartValue' => 'DATE',
+			'DTStamp' => $eData[0],
+			'Summary' => $eData[2] . $spday,
+			'Description' => $this->l10n->t('Today is: %1$s %2$s %3$s %4$s', [$eData[1], $eData[2], $eData[3], $eData[5]]),
+			'Duration' => 'P1D',
+			'Transp' => 'TRANSPARENT',
+			'Location' => '',
+			'Geo' => '',
+		];
 		return "hijri_{$date}.ics";
 	}
 
 	private function getConfigSettings(string $userId): array {
 		$pSettings = $this->calculationService->getConfigSettings($userId);
 		$timeFormat = $this->getUserTimeFormat($pSettings['format_12_24']);
-		$config = [];
-		$config['TimeFormat'] = $timeFormat['textFormat_12_24'];
-		$config['suffixes'] = $timeFormat['suffixes'];
-		$config['TimeZone'] = $pSettings['timezone'];
-		$config['Location'] = $pSettings['city'];
-		$config['Geo'] = $pSettings['latitude'] . ';' . $pSettings['longitude'];
-		return $config;
+		return [
+			'TimeFormat' => $timeFormat['textFormat_12_24'],
+			'suffixes' => $timeFormat['suffixes'],
+			'TimeZone' => $pSettings['timezone'],
+			'Location' => $pSettings['city'],
+			'Geo' => $pSettings['latitude'] . ';' . $pSettings['longitude'],
+		];
 	}
 
 	public function getUserTimeFormat(string $format_12_24): array {
 		if ($format_12_24 == CalculationService::TIME_FORMAT_12H) {
-			$timeFormat['suffixes'] = [ 'am' => $this->l10n->t('AM'), 'pm' => $this->l10n->t('PM') ];
-			$timeFormat['textFormat_12_24'] = 'g:i';
-		} else {
-			$timeFormat['suffixes'] = [ 'am' => '', 'pm' => '' ];
-			$timeFormat['textFormat_12_24'] = 'G:i';
+			return [
+				'suffixes' => [
+					'am' => $this->l10n->t('AM'),
+					'pm' => $this->l10n->t('PM'),
+				],
+				'textFormat_12_24' => 'g:i',
+			];
 		}
-		return $timeFormat;
+
+		return [
+			'suffixes' => [
+				'am' => '',
+				'pm' => '',
+			],
+			'textFormat_12_24' => 'G:i',
+		];
 	}
 
 	// https://datatracker.ietf.org/doc/html/rfc4791#section-9.7
-	private function extractTimeRange(array $filterArray):?array {
+	private function extractTimeRange(array $filterArray): ?array {
 		$timeRange = null;
 
-		// Check if the top-level "time-range" is set and not false
 		if (isset($filterArray['time-range']) && $filterArray['time-range'] !== false) {
-			// Directly extract time-range from the top level if present
 			$timeRange = $filterArray['time-range'];
 		} else {
-			// Recursively search through the filter array for "time-range"
 			$timeRange = $this->recursiveSearch($filterArray);
 		}
 
-		// Normalize the timeRange output to include 'start' and 'end' with expected formats
 		if ($timeRange) {
-			$normalizedTimeRange = [
-				'start' => $timeRange['start'],
-				'end' => $timeRange['end'],
+			return [
+				'start' => $timeRange['start'] ?? null,
+				'end' => $timeRange['end'] ?? null,
 			];
-			return $normalizedTimeRange;
-		} else {
-			return null;
 		}
+
+		return null;
 	}
 
-	private function recursiveSearch(array $array):?array {
+	private function recursiveSearch(array $array): ?array {
 		foreach ($array as $key => $value) {
 			if ($key === 'time-range' && $value !== false) {
 				return $value;
@@ -378,24 +575,20 @@ class Calendar extends ExternalCalendar {
 					return $result;
 				}
 			}
-
-			// Check for "comp-filters" and "prop-filters" as they might contain time-range
-			if (in_array($key, ['comp-filters', 'prop-filters'])) {
-				foreach ($value as $filter) {
-					$result = $this->recursiveSearch($filter);
-					if ($result) {
-						return $result;
-					}
-				}
-			}
 		}
+
 		return null;
 	}
 
-	private function updateCache() {
-		if ($this->objectData) {
-			foreach ($this->objectData as $eDate => $eData) {
-				$this->cache->set($this->getObjectCacheKey((string)$eDate), $eData, self::CACHE_TTL_SECONDS);
+	private function updateCache(): void {
+		foreach ($this->objectData as $eventDate => $events) {
+			foreach ($events as $event => $eventData) {
+				$name = $event . '_' . $eventDate . '.ics';
+				$this->cache->set(
+					$this->getEventCacheKey($name),
+					$eventData,
+					self::EVENT_CACHE_TTL_SECONDS
+				);
 			}
 		}
 	}
@@ -408,8 +601,12 @@ class Calendar extends ExternalCalendar {
 			. $endDateTime->format('Ymd\THis\Z');
 	}
 
-	private function getObjectCacheKey(string $date): string {
-		return $this->getCachePrefix() . '/object/' . $date;
+	private function getDaySnapshotCacheKey(string $date): string {
+		return $this->getCachePrefix() . '/day/' . $date;
+	}
+
+	private function getEventCacheKey(string $name): string {
+		return $this->getCachePrefix() . '/event/' . $name;
 	}
 
 	private function getCachePrefix(): string {
@@ -417,26 +614,34 @@ class Calendar extends ExternalCalendar {
 			$userId = basename($this->principalUri);
 			$settings = $this->calculationService->getConfigSettings($userId);
 			$adjustments = $this->calculationService->getConfigAdjustments($userId);
-			$token = substr(hash('sha256', json_encode([$settings, $adjustments])), 0, 16);
-			$this->cachePrefix = $this->principalUri . '/' . $this->calendarUri . '/' . $token;
+			$token = substr(hash('sha256', json_encode([
+				$settings,
+				$adjustments,
+				$this->l10n->getLanguageCode(),
+			])), 0, 16);
+
+			$this->cachePrefix = self::CACHE_SCHEMA_VERSION . '/'
+				. $this->principalUri . '/'
+				. $this->calendarUri . '/'
+				. $token;
 		}
 
 		return $this->cachePrefix;
 	}
 
-	private function getCalendarName(string $calendarUri):?string {
-		if ($calendarUri == self::prayertimeCalendar) {
+	private function getCalendarName(string $calendarUri): ?string {
+		if ($calendarUri === self::prayertimeCalendar) {
 			return $this->l10n->t('Prayer Times');
-		} elseif ($calendarUri == self::hijriCalendar) {
+		} elseif ($calendarUri === self::hijriCalendar) {
 			return $this->l10n->t('Hijri Date');
 		}
 		return null;
 	}
 
-	private function getCalendarColor(string $calendarUri):?string {
-		if ($calendarUri == self::prayertimeCalendar) {
+	private function getCalendarColor(string $calendarUri): ?string {
+		if ($calendarUri === self::prayertimeCalendar) {
 			return '#01834b';
-		} elseif ($calendarUri == self::hijriCalendar) {
+		} elseif ($calendarUri === self::hijriCalendar) {
 			return '#6b3600';
 		}
 		return null;
