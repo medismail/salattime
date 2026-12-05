@@ -3,9 +3,7 @@ OC.L10N.register(
     {
     "Salat Time" : "ناماز ۋاقتى",
     "Salat %s" : "ناماز %s",
-    "The Adhan for salat %s is at %s, the prayer time ends at %s." : "ناماز %s نىڭ ئەزانى بولسا %s دا. ناماز %s دا تۈگەيدۇ.",
     "Performing prayers is a duty on the believers at the appointed times." : "نامازنى بەلگىلەنگەن ۋاقىتتا ئوقۇش مۆمىنلەرگە بىر پەرزدۇر.",
-    "Today is: %s %s %s %s" : "بۈگۈن بولسا: %s %s %s %s ",
     "AM" : "AM",
     "PM" : "PM",
     "Prayer Times" : "ناماز ۋاقتى",

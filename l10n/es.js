@@ -3,9 +3,7 @@ OC.L10N.register(
     {
     "Salat Time" : "Tiempo Salat",
     "Salat %s" : "Salat %s",
-    "The Adhan for salat %s is at %s, the prayer time ends at %s." : "El Adhan para el salat %s es a las %s, el horario de oración termina a las %s.",
     "Performing prayers is a duty on the believers at the appointed times." : "Hacer la oración es un deber para los creyentes a los tiempos determinados.",
-    "Today is: %s %s %s %s" : "Hoy es: %s%s%s%s",
     "AM" : "AM",
     "PM" : "PM",
     "Prayer Times" : "Horas de Oración",

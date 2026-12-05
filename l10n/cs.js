@@ -3,9 +3,7 @@ OC.L10N.register(
     {
     "Salat Time" : "Salat Time",
     "Salat %s" : "Salat %s",
-    "The Adhan for salat %s is at %s, the prayer time ends at %s." : "The Adhan for salat %s is at %s, the prayer time ends at %s.",
     "Performing prayers is a duty on the believers at the appointed times." : "Performing prayers is a duty on the believers at the appointed times.",
-    "Today is: %s %s %s %s" : "Today is: %s %s %s %s",
     "AM" : "AM",
     "PM" : "PM",
     "Prayer Times" : "Prayer Times",

@@ -1,7 +1,6 @@
 OC.L10N.register(
     "salattime",
     {
-    "Today is: %s %s %s %s" : "Oggi è: %s %s %s %s",
     "Ashura" : "Ashura",
     "Lailat-ul-Miraj" : "Lailat-ul-Miraj",
     "Lailat-ul-Bara'at" : "Lailat-ul-Bara'at",

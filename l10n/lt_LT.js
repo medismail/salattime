@@ -3,9 +3,7 @@ OC.L10N.register(
     {
     "Salat Time" : "Maldos laikas",
     "Salat %s" : "Malda %s",
-    "The Adhan for salat %s is at %s, the prayer time ends at %s." : "%s maldos adhanas bus %s, o laikas maldai baigiasi %s.",
     "Performing prayers is a duty on the believers at the appointed times." : "Maldos atlikimas yra tikinčiųjų pareiga nustatytu laiku.",
-    "Today is: %s %s %s %s" : "Šiandien yra: %s %s %s %s",
     "AM" : "ryto",
     "PM" : "vakaro",
     "Prayer Times" : "Maldos laikai",

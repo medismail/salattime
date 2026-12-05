@@ -1,7 +1,6 @@
 OC.L10N.register(
     "salattime",
     {
-    "Today is: %s %s %s %s" : "Šodien ir: %s %s %s %s",
     "Time" : "Laiks",
     "No result." : "Nav iznākuma.",
     "Error" : "Kļūda"

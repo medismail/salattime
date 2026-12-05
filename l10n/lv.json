@@ -1,5 +1,4 @@
 { "translations": {
-    "Today is: %s %s %s %s" : "Šodien ir: %s %s %s %s",
     "Time" : "Laiks",
     "No result." : "Nav iznākuma.",
     "Error" : "Kļūda"

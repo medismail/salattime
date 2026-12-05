@@ -1,7 +1,6 @@
 OC.L10N.register(
     "salattime",
     {
-    "Today is: %s %s %s %s" : "Сёння: %s %s %s %s",
     "Prayer Times" : "Час малітвы",
     "Time" : "Час",
     "No result." : "Няма выніку.",

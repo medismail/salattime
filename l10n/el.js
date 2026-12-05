@@ -3,9 +3,7 @@ OC.L10N.register(
     {
     "Salat Time" : "Ώρα Σαλάτ",
     "Salat %s" : "Σαλάτ %s",
-    "The Adhan for salat %s is at %s, the prayer time ends at %s." : "Το Αζάν για το σαλάτ %s είναι στις %s, η ώρα προσευχής τελειώνει στις %s.",
     "Performing prayers is a duty on the believers at the appointed times." : "Η τέλεση των προσευχών είναι καθήκον για τους πιστούς τις καθορισμένες ώρες.",
-    "Today is: %s %s %s %s" : "Σήμερα είναι: %s %s %s %s",
     "AM" : "ΠΜ",
     "PM" : "ΜΜ",
     "Prayer Times" : "Ώρες Προσευχής",
