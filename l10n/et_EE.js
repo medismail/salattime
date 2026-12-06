@@ -6,6 +6,7 @@ OC.L10N.register(
     "Salat Time" : "Palveaeg",
     "Salat %s" : "Palvus (Şalāh): %s",
     "Performing prayers is a duty on the believers at the appointed times." : "Palvetamine kindlaksmääratud aegadel on usklike kohustus.",
+    "Today is: %1$s %2$s %3$s %4$s" : "Täna on: %1$s %2$s %3$s %4$s",
     "AM" : "EL",
     "PM" : "PL",
     "Prayer Times" : "Palveajad",
