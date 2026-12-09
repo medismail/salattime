@@ -5,7 +5,7 @@
     <name>Salat Time</name>
     <summary>Show 5 times prayer.</summary>
     <description><![CDATA[# Salat Time
- * 5 muslim daily prayer times
+ * 5 Muslim daily prayer times
  * Hijri date with optional auto adjustment according to local observation capability
  * Qibla direction degrees and according to the sun and/or moon position
  * DAV Calendar Integration for prayer times and hijri date
