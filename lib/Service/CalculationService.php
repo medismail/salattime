@@ -239,10 +239,10 @@ class CalculationService {
 	}
 
 	/**
-	 * get Sun and Moon informations
+	 * get Sun and Moon information
 	 *
 	 * @param string UserId
-	 * @return array sun and moons informations
+	 * @return array sun and moons information
 	 */
 	public function getSunMoonCalc(string $userId, int $dayoffset = 0): array {
 		$p_settings = $this->configService->getSettingsValue($userId);
