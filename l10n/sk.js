@@ -59,7 +59,6 @@ OC.L10N.register(
     "Time" : "Čas",
     "No result." : "Žiadny výsledok.",
     "Error" : "Chyba",
-    "Show 5 times prayer." : "Zobraziť 5 časov modlitieb.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Salat Time\n * Časy piatich každodenných moslimských modlitieb\n * Dátum podľa hidžry s voliteľnou automatickou úpravou podľa možností miestneho pozorovania\n * Smer qibly v stupňoch a podľa polohy Slnka a/alebo Mesiaca\n * Integrácia kalendára DAV pre časy modlitieb a dátum podľa hidžry\n * Upozornenie na adhán\n * Widget na nástenke\n * a mnoho ďalších užitočných informácií."
+    "Show 5 times prayer." : "Zobraziť 5 časov modlitieb."
 },
 "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);");

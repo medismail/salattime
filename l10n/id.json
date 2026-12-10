@@ -53,7 +53,6 @@
     "Time" : "Waktu",
     "No result." : "Tidak ada hasil.",
     "Error" : "Kesalahan",
-    "Show 5 times prayer." : "Tampilkan 5 waktu salat.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Waktu Salat\n * 5 waktu salat harian umat muslim\n * Tanggal Hijriah dengan penyesuaian otomatis opsional sesuai kemampuan pengamatan setempat\n * Derajat arah kiblat dan sesuai posisi matahari dan/atau bulan\n * Integrasi Kalender DAV untuk waktu salat dan tanggal hijriah\n * Notifikasi adzan\n * Widget di Dasbor\n * dan banyak informasi bermanfaat lainnya."
+    "Show 5 times prayer." : "Tampilkan 5 waktu salat."
 },"pluralForm" :"nplurals=1; plural=0;"
 }

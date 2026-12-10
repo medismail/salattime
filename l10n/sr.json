@@ -53,7 +53,6 @@
     "Time" : "Време",
     "No result." : "Нема резултата.",
     "Error" : "Грешка",
-    "Show 5 times prayer." : "Прикажи 5 времена за молитву.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Салат време\n * 5 муслиманских дневних времена молитве\n * Даум по Хиџри са необавезним ауто подешавањем сагласно са могућности локалног осматрања\n * Степени смера Кибле и према позицији сунца и/или месеца\n * Интеграција са DAV Календаром за времена молитве и датумом по хиџри\n * Адхан обавештење\n * Виџет на Контролној табли\n * и многе друге корисне информације."
+    "Show 5 times prayer." : "Прикажи 5 времена за молитву."
 },"pluralForm" :"nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

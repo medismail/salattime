@@ -55,7 +55,6 @@ OC.L10N.register(
     "Time" : "ۋاقىت",
     "No result." : "ھېچقانداق نەتىجە يوق.",
     "Error" : "خاتالىق",
-    "Show 5 times prayer." : "5 قېتىم دۇئا قىلىڭ.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# ناماز ۋاقتى\n* مۇسۇلمانلارنىڭ كۈندىلىك 5 ناماز ۋاقتى\n* يەرلىك كۆزىتىش ئىقتىدارىغا ئاساسەن ئاپتوماتىك تەڭشەش ئىقتىدارىغا ئىگە ھىجرىيە ۋاقتى\n* قىبلە يۆنىلىشىنىڭ گرادۇسلىرى ۋە قۇياش ۋە/ياكى ئاينىڭ ئورنىغا ئاساسەن\n* ناماز ۋاقتى ۋە ھىجرىيە ۋاقتى ئۈچۈن DAV كالېندارى بىر گەۋدىلەشتۈرۈلگەن\n* ئەزان ئۇقتۇرۇشى\n* باشقۇرۇش تاختىسىدىكى كىچىك قورال\n* ۋە باشقا نۇرغۇن پايدىلىق ئۇچۇرلار."
+    "Show 5 times prayer." : "5 قېتىم دۇئا قىلىڭ."
 },
 "nplurals=2; plural=(n != 1);");

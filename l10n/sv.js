@@ -59,7 +59,6 @@ OC.L10N.register(
     "Time" : "Tid",
     "No result." : "Inget resultat.",
     "Error" : "Fel",
-    "Show 5 times prayer." : "Visa de fem dagliga bönerna.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Bönetider\n * Tider för de fem dagliga muslimska bönerna\n * Hijri-datum med valfri automatisk justering efter lokala observationsmöjligheter\n * Qibla-riktning i grader och utifrån solens och/eller månens position\n * DAV-kalenderintegrering för bönetider och hijri-datum\n * Avisering om böneutrop\n * Widget på instrumentpanelen\n * samt mycket annan användbar information."
+    "Show 5 times prayer." : "Visa de fem dagliga bönerna."
 },
 "nplurals=2; plural=(n != 1);");

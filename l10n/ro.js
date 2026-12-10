@@ -57,7 +57,6 @@ OC.L10N.register(
     "Time" : "Ora",
     "No result." : "Niciun rezultat.",
     "Error" : "Eroare",
-    "Show 5 times prayer." : "Afișează cele 5 rugăciuni zilnice.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Salat Time\n * Cele 5 ore zilnice de rugăciune musulmană\n * Data hijri cu ajustare automată opțională în funcție de capacitatea de observare locală\n * Direcția Qibla în grade și în funcție de poziția soarelui și/sau a lunii\n * Integrare cu calendarul DAV pentru orele de rugăciune și data hijri\n * Notificare Adhan\n * Widget pe tabloul de bord\n * și multe alte informații utile."
+    "Show 5 times prayer." : "Afișează cele 5 rugăciuni zilnice."
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

@@ -53,7 +53,6 @@
     "Time" : "Laikas",
     "No result." : "Nėra rezultatų.",
     "Error" : "Klaida",
-    "Show 5 times prayer." : "Rodyti 5 kartų maldą.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Maldos laikas\n* 5 musulmonų kasdienės maldos laikai\n* „Hijri“ data su pasirenkamu automatiniu koregavimu pagal vietos stebėjimo galimybes\n* „Qibla“ krypties laipsniai ir pagal saulės ir (arba) mėnulio padėtį\n* DAV kalendoriaus integracija maldos laikams ir Hidžros datai\n* Adhano pranešimas\n* Valdiklis prietaisų skydelyje\n* ir daug kitos naudingos informacijos."
+    "Show 5 times prayer." : "Rodyti 5 kartų maldą."
 },"pluralForm" :"nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);"
 }

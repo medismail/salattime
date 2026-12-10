@@ -53,7 +53,6 @@
     "Time" : "Ώρα",
     "No result." : "Κανένα αποτέλεσμα.",
     "Error" : "Σφάλμα",
-    "Show 5 times prayer." : "Εμφάνιση των 5 προσευχών της ημέρας.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Ώρα Σαλάτ\n * 5 μουσουλμανικές ώρες καθημερινής προσευχής\n * Χιτζρί ημερομηνία με προαιρετική αυτόματη προσαρμογή σύμφωνα με τη δυνατότητα τοπικής παρατήρησης\n * Μοίρες κατεύθυνσης Κίμπλα και σύμφωνα με τη θέση του ήλιου ή/και της σελήνης\n * Ενσωμάτωση ημερολογίου DAV για τις ώρες προσευχής και τη χιτζρί ημερομηνία\n * Ειδοποίηση Αζάν\n * Γραφικό στοιχείο (Widget) στο Ταμπλό\n * και πολλές άλλες χρήσιμες πληροφορίες."
+    "Show 5 times prayer." : "Εμφάνιση των 5 προσευχών της ημέρας."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

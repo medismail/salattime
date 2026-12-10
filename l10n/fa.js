@@ -55,7 +55,6 @@ OC.L10N.register(
     "Time" : "زمان",
     "No result." : "نتیجه‌ای یافت نشد.",
     "Error" : "خطا",
-    "Show 5 times prayer." : "نمایش ۵ وقت نماز.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# زمان نماز"
+    "Show 5 times prayer." : "نمایش ۵ وقت نماز."
 },
 "nplurals=2; plural=(n > 1);");

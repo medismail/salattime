@@ -57,7 +57,6 @@ OC.L10N.register(
     "Time" : "Horário",
     "No result." : "Sem resultado.",
     "Error" : "Erro",
-    "Show 5 times prayer." : "Mostrar 5 horários de oração.",
-    "# Salat Time\n * 5 muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and many others useful informations." : "# Horário da Salá\n* 5 horários de oração diária dos muçulmanos\n* Data Hijri com ajuste automático opcional de acordo com a capacidade de observação local\n* Graus da direção da Qibla e de acordo com a posição do sol e/ou da lua\n* Integração do calendário DAV para horários de oração e data hijri\n* Notificação de azan\n* Widget no painel\n* e muitas outras informações úteis."
+    "Show 5 times prayer." : "Mostrar 5 horários de oração."
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");
