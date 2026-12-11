@@ -57,6 +57,7 @@
     "Time" : "Zeit",
     "No result." : "Kein Ergebnis.",
     "Error" : "Fehler",
-    "Show 5 times prayer." : "Die fünf Gebetszeiten anzeigen."
+    "Show 5 times prayer." : "Die fünf Gebetszeiten anzeigen.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Gebetszeit\n * 5 tägliche muslimische Gebetszeiten\n * Hijri-Datum mit optionaler automatischer Anpassung an die örtlichen Beobachtungsmöglichkeiten\n * Qibla-Richtung in Grad und anhand des Sonnen- und/oder Mondstands\n * DAV-Kalenderintegration für Gebetszeiten und Hijri-Datum\n * Adhan-Benachrichtigung\n * Widget im Dashboard\n * und viele weitere nützliche Informationen."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

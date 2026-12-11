@@ -57,6 +57,7 @@
     "Time" : "Tid",
     "No result." : "Intet resultat.",
     "Error" : "Fejl",
-    "Show 5 times prayer." : "Vis de 5 daglige bønnetider."
+    "Show 5 times prayer." : "Vis de 5 daglige bønnetider.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Bønnetider\n * De 5 daglige muslimske bønnetider\n * Hijri-dato med valgfri automatisk justering efter, hvad der kan observeres lokalt\n * Qibla-retning i grader og ud fra solens og/eller månens position\n * Integration med DAV-kalenderen for bønnetider og Hijri-dato\n * Adhan-notifikation\n * Widget på dashboardet\n * og meget mere nyttig information."
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

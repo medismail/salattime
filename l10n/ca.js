@@ -59,6 +59,7 @@ OC.L10N.register(
     "Time" : "Hora",
     "No result." : "No hi ha resultats.",
     "Error" : "Error",
-    "Show 5 times prayer." : "Mostra les cinc pregàries diàries."
+    "Show 5 times prayer." : "Mostra les cinc pregàries diàries.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Salat Time\n * Els 5 horaris de pregària diaris musulmans\n * Data de l'hègira amb ajust automàtic opcional segons la capacitat d'observació local\n * Graus de la direcció de la qibla i segons la posició del sol o de la lluna\n * Integració amb el calendari DAV per als horaris de pregària i la data de l'hègira\n * Notificació de l'adhan\n * Giny al tauler de control\n * i molta més informació útil."
 },
 "nplurals=2; plural=(n != 1);");

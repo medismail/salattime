@@ -59,6 +59,7 @@ OC.L10N.register(
     "Time" : "Время",
     "No result." : "Нет результатов",
     "Error" : "Ошибка",
-    "Show 5 times prayer." : "Показывать время пяти молитв."
+    "Show 5 times prayer." : "Показывать время пяти молитв.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Время намаза\n * Время пяти ежедневных молитв мусульман\n * Дата по хиджре с возможностью автоматической корректировки по местным условиям наблюдения\n * Направление киблы в градусах, а также по положению Солнца и/или Луны\n * Интеграция с календарём DAV для времени молитв и даты по хиджре\n * Уведомление об азане\n * Виджет на панели управления\n * и много другой полезной информации."
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");
