@@ -3,7 +3,9 @@
     "The selected range is limited to 31 days." : "Tá an raon roghnaithe teoranta do 31 lá.",
     "Salat Time" : "Am Sailéad",
     "Salat %s" : "Salat %s",
+    "The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s." : "Tá an tAdhan do salat %1$s ar siúl ag %2$s, agus críochnaíonn am an urnaí ag %3$s.",
     "Performing prayers is a duty on the believers at the appointed times." : "Tá sé de dhualgas ar na creidmhigh ag na hamanna ceaptha paidreacha a dhéanamh.",
+    "Today is: %1$s %2$s %3$s %4$s" : "Is é inniu: %1$s %2$s %3$s %4$s",
     "AM" : "R.N.",
     "PM" : "I.N.",
     "Prayer Times" : "Amanna Paidir",
@@ -55,6 +57,7 @@
     "Time" : "Am",
     "No result." : "Gan toradh.",
     "Error" : "Earráid",
-    "Show 5 times prayer." : "Taispeáin paidir 5 huaire."
+    "Show 5 times prayer." : "Taispeáin paidir 5 huaire.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Amanna Paidre (Salat)\n* 5 am urnaí laethúla do Mhoslamaigh\n* Dáta Hijri, le rogha coigeartaithe uathoibríoch bunaithe ar an gcumas breathnóireachta áitiúil\n* Treo na Qibla (i gcéimeanna), bunaithe ar shuíomh na gréine agus/nó na gealaí\n* Comhtháthú le Féilire DAV d’amanna paidre agus don dáta Hijri\n* Fógraí don Adhan (glaoch chun urnaí)\n* Giuirléid ar an Deais\n* agus go leor faisnéise úsáideacha eile."
 },"pluralForm" :"nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 }
