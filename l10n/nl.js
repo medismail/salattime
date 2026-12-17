@@ -59,7 +59,7 @@ OC.L10N.register(
     "Time" : "Tijd",
     "No result." : "Geen resultaat.",
     "Error" : "Fout",
-    "Show 5 times prayer." : "Toont de vijf dagelijkse gebedstijden.",
+    "Show 5 times prayer." : "Geeft de vijf dagelijkse gebedstijden weer.",
     "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Salat Time\n * De vijf dagelijkse islamitische gebedstijden\n * Hijri-datum, optioneel automatisch aangepast aan de plaatselijke waarneembaarheid van de maan\n * Qibla-richting in graden en ten opzichte van de stand van de zon en/of de maan\n * Integratie met de DAV-agenda voor gebedstijden en de Hijri-datum\n * Melding van de adhan\n * Widget op het dashboard\n * en nog veel meer nuttige informatie."
 },
 "nplurals=2; plural=(n != 1);");
