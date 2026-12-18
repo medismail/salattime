@@ -337,4 +337,50 @@ trait CalculationServiceHelpers {
 
 		return $output;
 	}
+
+	/**
+	 * Run a Python script that prints a single JSON object
+	 *
+	 * @param string $scriptPath
+	 * @param array $args
+	 * @param array $requiredKeys keys the decoded object must contain
+	 * @return array|null decoded object, or null when the script is missing,
+	 *                    fails, or returns something unexpected
+	 */
+	private function runPythonScriptJson(string $scriptPath, array $args, array $requiredKeys): ?array {
+		$pythonPath = Helper::getPythonBinaryPath($this->cache, $this->getAppDataFolder());
+		if ($pythonPath === null) {
+			return null;
+		}
+
+		$output = [];
+		$retval = null;
+		$stderr = '';
+		try {
+			Helper::runPythonScriptProcOpen($scriptPath, $args, $output, $retval, $pythonPath, $stderr);
+		} catch (\Throwable $e) {
+			$this->logger->warning('Python script failed to start: ' . $e->getMessage(), ['app' => Application::APP_ID]);
+			return null;
+		}
+
+		if ($retval !== 0) {
+			$this->logger->warning('Python script returned invalid output: ' . $scriptPath, ['app' => Application::APP_ID, 'retval' => $retval, 'stderr' => $stderr]);
+			return null;
+		}
+
+		$decoded = json_decode(implode("\n", $output), true);
+		if (!is_array($decoded)) {
+			$this->logger->warning('Python script did not return valid JSON: ' . $scriptPath, ['app' => Application::APP_ID, 'stderr' => $stderr]);
+			return null;
+		}
+
+		foreach ($requiredKeys as $key) {
+			if (!array_key_exists($key, $decoded)) {
+				$this->logger->warning('Python script returned incomplete data: ' . $scriptPath, ['app' => Application::APP_ID, 'missing' => $key]);
+				return null;
+			}
+		}
+
+		return $decoded;
+	}
 }

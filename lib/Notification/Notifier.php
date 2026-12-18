@@ -77,7 +77,7 @@ class Notifier implements \OCP\Notification\INotifier {
 				$dateNow = new \DateTime();
 				if ($notification->getDateTime() > $dateNow) {
 					//Not time yet
-					throw new \InvalidArgumentException();
+					throw new \OCP\Notification\UnknownNotificationException();
 				} else {
 					$params = $notification->getSubjectParameters();
 					$tSalat = $l->t($notification->getObjectId());
@@ -89,7 +89,7 @@ class Notifier implements \OCP\Notification\INotifier {
 				// no break
 			default:
 				// Unknown subject => Unknown notification => throw
-				throw new \InvalidArgumentException();
+				throw new \OCP\Notification\UnknownNotificationException();
 		}
 	}
 }

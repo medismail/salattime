@@ -123,6 +123,21 @@ class CalculationService {
 		PrayerTimes::TIME_FORMAT_24H,
 	];
 
+	private const SUN_MOON_KEYS = [
+		'sunrise',
+		'sunset',
+		'moonrise',
+		'moonset',
+		'moon_phase_angle',
+		'illuminated_percent',
+		'sun_azimuth',
+		'sun_altitude',
+		'moon_azimuth',
+		'moon_altitude',
+		'new_moon',
+		'next_new_moon',
+	];
+
 	/** @var ConfigService */
 	private $configService;
 
@@ -198,17 +213,11 @@ class CalculationService {
 			$next = $pt->getNextPrayerFromDate($date, $times, PrayerTimes::FAJR);
 			$curtime = strtotime($nextday->format('d-m-Y H:i:s'));
 			$date = $nextday;
-			$times['DayOffset'] = 90000;
+			$times['DayOffset'] = 1;
 		}
 
 		$hijri = new HijriDate($curtime, $this->l10n);
-		if ($adjustments['Day'] != '') {
-			if ($adjustments['NMA'] == '15') {
-				$hijri->tune($adjustments['Day'], '0');
-			} else {
-				$hijri->tune($adjustments['Day'], $adjustments['NMA']);
-			}
-		}
+		$this->tuneHijriDate($hijri, $adjustments);
 
 		$times['Hijri'] = $hijri->get_day_name() . ' ' . $hijri->get_day() . ' ' . $hijri->get_month_name() . ' ' . $hijri->get_year() . $this->l10n->t('H');
 		$times[PrayerTimes::SALAT] = $next[PrayerTimes::SALAT];
@@ -256,7 +265,12 @@ class CalculationService {
 		}
 
 		$udtz = new DateTimezone($p_settings['timezone']);
-		$date = new DateTime('', $udtz);
+		$midnight = new DateTime('today', $udtz);
+		if ($dayoffset) {
+			$midnight->modify('+' . (int)$dayoffset . ' day');
+		}
+		$midnight->setTimezone(new DateTimezone('UTC'));
+
 		$mphase = [
 			0 => $this->l10n->t('New Moon'),
 			1 => $this->l10n->t('Waxing Crescent Moon'),
@@ -281,47 +295,115 @@ class CalculationService {
 			(float)$p_settings['latitude'],
 			(float)$p_settings['longitude'],
 			(float)$p_settings['elevation'],
-			(int)$udtz->getOffset($date) + (int)$dayoffset,
+			$midnight->format('Y-m-d\TH:i:s.u\Z'),
 		];
-		$output = $this->runPythonScript($scriptPath, $args, 13);
-		if ($output !== null) {
-			$sunMoonTimes['Sunrise'] = $this->timeConversion($output[1], $udtz, $textFormat_12_24);
-			$sunMoonTimes['Sunset'] = $this->timeConversion($output[2], $udtz, $textFormat_12_24);
-			$sunMoonTimes['Moonrise'] = $this->timeConversion($output[3], $udtz, $textFormat_12_24);
-			$sunMoonTimes['Moonset'] = $this->timeConversion($output[4], $udtz, $textFormat_12_24);
-			$moonPhaseIndex = max(0, min(16, (int)($output[5] * 10 / 225)));
-			$sunMoonTimes['MoonPhase'] = $mphase[$moonPhaseIndex];
-			$sunMoonTimes['MoonPhaseAngle'] = $output[5];
-			$sunMoonTimes['IlluminatedFraction'] = $output[6];
-			$sunMoonTimes['SunAzimuth'] = $output[7];
-			$sunMoonTimes['SunAltitude'] = $output[8];
-			$sunMoonTimes['MoonAzimuth'] = $output[9];
-			$sunMoonTimes['MoonAltitude'] = $output[10];
-			$sunMoonTimes['NewMoon'] = $this->timeConversion($output[11], $udtz, 'Y-m-d ' . $textFormat_12_24);
-			$sunMoonTimes['NextNewMoon'] = $this->timeConversion($output[12], $udtz, 'Y-m-d ' . $textFormat_12_24);
+		$sunMoonTimes = [];
+		$sunMoon = $this->runPythonScriptJson($scriptPath, $args, self::SUN_MOON_KEYS);
+		if ($sunMoon !== null) {
+			$sunMoonTimes['Sunrise'] = $this->timeConversion($sunMoon['sunrise'], $udtz, $textFormat_12_24);
+			$sunMoonTimes['Sunset'] = $this->timeConversion($sunMoon['sunset'], $udtz, $textFormat_12_24);
+			$sunMoonTimes['Moonrise'] = $this->timeConversion($sunMoon['moonrise'], $udtz, $textFormat_12_24);
+			$sunMoonTimes['Moonset'] = $this->timeConversion($sunMoon['moonset'], $udtz, $textFormat_12_24);
+			$moonPhaseAngle = (float)$sunMoon['moon_phase_angle'];
+			$sunMoonTimes['MoonPhase'] = $mphase[$this->moonPhaseIndex($moonPhaseAngle)];
+			$sunMoonTimes['MoonPhaseAngle'] = $this->formatDecimal($moonPhaseAngle);
+			$sunMoonTimes['IlluminatedFraction'] = $this->formatDecimal((float)$sunMoon['illuminated_percent']);
+			$sunMoonTimes['SunAzimuth'] = $this->formatDecimal((float)$sunMoon['sun_azimuth']);
+			$sunMoonTimes['SunAltitude'] = $this->formatDecimal((float)$sunMoon['sun_altitude']);
+			$sunMoonTimes['MoonAzimuth'] = $this->formatDecimal((float)$sunMoon['moon_azimuth']);
+			$sunMoonTimes['MoonAltitude'] = $this->formatDecimal((float)$sunMoon['moon_altitude']);
+			$sunMoonTimes['NewMoon'] = $this->timeConversion($sunMoon['new_moon'], $udtz, 'Y-m-d ' . $textFormat_12_24);
+			$sunMoonTimes['NextNewMoon'] = $this->timeConversion($sunMoon['next_new_moon'], $udtz, 'Y-m-d ' . $textFormat_12_24);
 		} else {
 			if ($dayoffset) {
 				$date = new DateTime('today +1 day', $udtz);
 			}
-			$sc = new SunCalc($date, $p_settings['latitude'], $p_settings['longitude']);
-			//$sunTimes = $sc->getSunTimes();
-			$moonTimes = $sc->getMoonTimes();
-			if ($moonTimes['moonrise']) {
-				$sunMoonTimes['Moonrise'] = $moonTimes['moonrise']->format($textFormat_12_24);
-			} else {
-				$sunMoonTimes['Moonrise'] = '';
-			}
-			if ($moonTimes['moonset']) {
-				$sunMoonTimes['Moonset'] = $moonTimes['moonset']->format($textFormat_12_24);
-			} else {
-				$sunMoonTimes['Moonset'] = '';
-			}
-			$moonIl = $sc->getMoonIllumination();
-			$sunMoonTimes['MoonPhase'] = number_format($moonIl['phase'] * 100, 1);
-			$sunMoonTimes['IlluminatedFraction'] = number_format($moonIl['fraction'] * 100, 1);
+			$sunMoonTimes = $this->getSunMoonCalcFallback($date, $p_settings, $textFormat_12_24, $mphase);
 		}
 		$sunMoonTimes['QiblaDirection'] = Calculation::get($p_settings['latitude'], $p_settings['longitude']);
 		return $sunMoonTimes;
+	}
+
+	/**
+	 * getSunMoonCalcFallback Sun and Moon information without Python
+	 *
+	 * Fills every key the Python helper returns, so callers never have to deal
+	 * with a partially filled result.
+	 *
+	 * @param DateTime $date
+	 * @param array $p_settings
+	 * @param string $textFormat_12_24
+	 * @param array $mphase
+	 * @return array
+	 */
+	private function getSunMoonCalcFallback(DateTime $date, array $p_settings, string $textFormat_12_24, array $mphase): array {
+		$sc = new SunCalc($date, $p_settings['latitude'], $p_settings['longitude']);
+		$sunTimes = $sc->getSunTimes();
+		$moonTimes = $sc->getMoonTimes();
+		$sunPosition = $sc->getSunPosition();
+		$moonPosition = $sc->getMoonPosition($date);
+		$moonIllumination = $sc->getMoonIllumination();
+		$moonPhaseAngle = $moonIllumination['phase'] * 360.0;
+
+		return [
+			'Sunrise' => $this->formatTime($sunTimes['sunrise'] ?? null, $textFormat_12_24),
+			'Sunset' => $this->formatTime($sunTimes['sunset'] ?? null, $textFormat_12_24),
+			'Moonrise' => $this->formatTime($moonTimes['moonrise'] ?? null, $textFormat_12_24),
+			'Moonset' => $this->formatTime($moonTimes['moonset'] ?? null, $textFormat_12_24),
+			'MoonPhase' => $mphase[$this->moonPhaseIndex($moonPhaseAngle)],
+			'MoonPhaseAngle' => $this->formatDecimal($moonPhaseAngle),
+			'IlluminatedFraction' => $this->formatDecimal($moonIllumination['fraction'] * 100.0),
+			'SunAzimuth' => $this->formatDecimal($this->northAzimuth($sunPosition->azimuth)),
+			'SunAltitude' => $this->formatDecimal(rad2deg($sunPosition->altitude)),
+			'MoonAzimuth' => $this->formatDecimal($this->northAzimuth($moonPosition->azimuth)),
+			'MoonAltitude' => $this->formatDecimal(rad2deg($moonPosition->altitude)),
+			'NewMoon' => '',
+			'NextNewMoon' => '',
+		];
+	}
+
+	/**
+	 * northAzimuth convert a SunCalc azimuth into a north based azimuth
+	 *
+	 * SunCalc measures azimuth from the south towards the west, while the
+	 * Python helper reports it from the north towards the east.
+	 *
+	 * @param float $azimuth in radians
+	 * @return float in degrees
+	 */
+	private function northAzimuth(float $azimuth): float {
+		return fmod(rad2deg($azimuth) + 180.0, 360.0);
+	}
+
+	/**
+	 * moonPhaseIndex map a moon phase angle to the phase names
+	 *
+	 * @param float $moonPhaseAngle in degrees, 0 is the new moon
+	 * @return int
+	 */
+	private function moonPhaseIndex(float $moonPhaseAngle): int {
+		return max(0, min(16, (int)($moonPhaseAngle * 10 / 225)));
+	}
+
+	/**
+	 * formatTime format an optional SunCalc time
+	 *
+	 * @param DateTime|null $time
+	 * @param string $format
+	 * @return string empty when the body does not rise or set
+	 */
+	private function formatTime(?DateTime $time, string $format): string {
+		return $time === null ? '' : $time->format($format);
+	}
+
+	/**
+	 * formatDecimal format a rounded decimal for the templates
+	 *
+	 * @param float $value
+	 * @return string
+	 */
+	private function formatDecimal(float $value): string {
+		return number_format($value, 2, '.', '');
 	}
 
 	public function getNames(): array {
@@ -499,9 +581,7 @@ class CalculationService {
 			$times = $pt->getTimes($date, $latitude, $longitude, $elevation, $latitudeAdjustmentMethod = PrayerTimes::LATITUDE_ADJUSTMENT_METHOD_ANGLE, $midnightMode = PrayerTimes::MIDNIGHT_MODE_STANDARD, $format);
 			$curtime = strtotime($date->format('d-m-Y H:i:s'));
 			$hijri = new HijriDate($curtime, $this->l10n);
-			if ($confAdjustments['Day'] != '') {
-				$hijri->tune($confAdjustments['Day']);
-			}
+			$this->tuneHijriDate($hijri, $confAdjustments);
 
 			$specialDay = $hijri->is_day_special();
 			if (is_array($specialDay)) {
@@ -530,6 +610,26 @@ class CalculationService {
 		}
 
 		return $rows;
+	}
+
+	/**
+	 * tuneHijriDate apply the user Hijri adjustments to a computed date
+	 *
+	 * Every view has to use the same day shift and month adjustment, otherwise
+	 * the overview, the prayers table and the DAV calendars disagree.
+	 *
+	 * @param HijriDate $hijri
+	 * @param array $adjustments
+	 */
+	private function tuneHijriDate(HijriDate $hijri, array $adjustments): void {
+		if ($adjustments['Day'] == '') {
+			return;
+		}
+		if ($adjustments['NMA'] == '15') {
+			$hijri->tune($adjustments['Day'], '0');
+			return;
+		}
+		$hijri->tune($adjustments['Day'], $adjustments['NMA']);
 	}
 
 	/**
@@ -681,7 +781,12 @@ class CalculationService {
 	 * @return string of php time
 	 */
 	private function getDayLength(string $sunrise, string $sunset): string {
-		$daylength = strtotime($sunset) - strtotime($sunrise);
+		$sunriseTime = strtotime($sunrise);
+		$sunsetTime = strtotime($sunset);
+		if ($sunriseTime === false || $sunsetTime === false || $sunsetTime <= $sunriseTime) {
+			return '';
+		}
+		$daylength = $sunsetTime - $sunriseTime;
 		$minutes = $this->twoDigitsFormat((int)(($daylength) / 60) % 60);
 		$hours = $this->twoDigitsFormat((int)(($daylength) / 3600));
 		return $hours . ':' . $minutes;
