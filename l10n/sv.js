@@ -39,7 +39,7 @@ OC.L10N.register(
     "Shaaban" : "Shaban",
     "Ramadhan" : "Ramadan",
     "Shawwal" : "Shawwal",
-    "Dhu al-Qadah" : "Dhu al-qidah",
+    "Dhu al-Qadah" : "Dhu al-qi’dah",
     "Dhu al-Hijjah" : "Dhu al-hijjah",
     "The Adhan for salat %s." : "Böneutropet för bönen %s.",
     "H" : "H",
