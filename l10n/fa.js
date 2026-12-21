@@ -1,9 +1,13 @@
 OC.L10N.register(
     "salattime",
     {
+    "End date was adjusted because it was before the start date." : "تاریخ پایان تنظیم شد، زیرا پیش از تاریخ شروع بود.",
+    "The selected range is limited to 31 days." : "بازهٔ انتخاب‌شده به ۳۱ روز محدود است.",
     "Salat Time" : "وقت نماز",
     "Salat %s" : "نماز %s",
+    "The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s." : "اذان نماز %1$s ساعت %2$s است و وقت نماز ساعت %3$s به پایان می‌رسد.",
     "Performing prayers is a duty on the believers at the appointed times." : "نماز بر مؤمنان در اوقات معین واجب شده است.",
+    "Today is: %1$s %2$s %3$s %4$s" : "امروز: %1$s %2$s %3$s %4$s",
     "AM" : "قبل از ظهر",
     "PM" : "بعد از ظهر",
     "Prayer Times" : "اوقات شرعی",
@@ -55,6 +59,7 @@ OC.L10N.register(
     "Time" : "زمان",
     "No result." : "نتیجه‌ای یافت نشد.",
     "Error" : "خطا",
-    "Show 5 times prayer." : "نمایش ۵ وقت نماز."
+    "Show 5 times prayer." : "نمایش ۵ وقت نماز.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# وقت نماز\n * اوقات پنج‌گانهٔ نماز روزانهٔ مسلمانان\n * تاریخ قمری با تنظیم خودکار اختیاری بر اساس امکان رؤیت محلی\n * درجهٔ جهت قبله و جهت آن بر اساس موقعیت خورشید و/یا ماه\n * یکپارچه‌سازی با تقویم DAV برای اوقات شرعی و تاریخ قمری\n * اعلان اذان\n * ابزارک در پیشخوان\n * و بسیاری اطلاعات مفید دیگر."
 },
 "nplurals=2; plural=(n > 1);");
