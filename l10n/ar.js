@@ -1,9 +1,13 @@
 OC.L10N.register(
     "salattime",
     {
+    "End date was adjusted because it was before the start date." : "تم تعديل تاريخ النهاية لأنه كان قبل تاريخ البداية.",
+    "The selected range is limited to 31 days." : "النطاق المحدد مقتصر على 31 يومًا.",
     "Salat Time" : "وقت الصلاة",
     "Salat %s" : "صلاة %s",
+    "The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s." : "آذان صلاة %1$s في %2$s، وينتهي وقت الصلاة في %3$s.",
     "Performing prayers is a duty on the believers at the appointed times." : "\"إنّ الصلاة كانت على المؤمنين كتاباً موقوتاً\"",
+    "Today is: %1$s %2$s %3$s %4$s" : "اليوم هو: %1$s %2$s %3$s %4$s",
     "AM" : "صباحاً",
     "PM" : "مساءً",
     "Prayer Times" : "أوقات الصلاة",
@@ -55,6 +59,7 @@ OC.L10N.register(
     "Time" : "الوقت",
     "No result." : "لا توجد أي نتيجة",
     "Error" : "خطأ",
-    "Show 5 times prayer." : "عرض أوقات الصلوات الـ 5."
+    "Show 5 times prayer." : "عرض أوقات الصلوات الـ 5.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# وقت الصلاة\n * أوقات الصلوات الخمس اليومية للمسلمين\n * التاريخ الهجري مع ضبط تلقائي اختياري وفقًا لإمكانية الرؤية المحلية\n * درجات اتجاه القبلة ووفقًا لموقع الشمس و/أو القمر\n * تكامل تقويم DAV لأوقات الصلاة والتاريخ الهجري\n * إشعار الآذان\n * أداة على لوحة المعلومات\n * والمزيد من المعلومات المفيدة."
 },
 "nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;");
