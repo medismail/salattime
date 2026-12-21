@@ -317,7 +317,9 @@ class CalculationService {
 		} else {
 			if ($dayoffset) {
 				$date = new DateTime('today +1 day', $udtz);
-			}
+			} else {
+				$date = new DateTime('today', $udtz);
+            }
 			$sunMoonTimes = $this->getSunMoonCalcFallback($date, $p_settings, $textFormat_12_24, $mphase);
 		}
 		$sunMoonTimes['QiblaDirection'] = Calculation::get($p_settings['latitude'], $p_settings['longitude']);

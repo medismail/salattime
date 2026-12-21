@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+### Fixed
+- Adhan notification: Use `UnknownNotificationException` when a notification is unknown or not due yet, instead of the deprecated `InvalidArgumentException` that made Nextcloud log a warning for every notification of the instance.
+- Hijri date: Apply the month adjustment in the prayers table, so the prayers page, the overview and the calendar show the same Hijri date.
+- Sun and Moon: Anchor the calculation on the local midnight computed by Nextcloud instead of deriving the UTC offset in Python, fixing sunrise, sunset, moonrise and moonset one day off for timezones above UTC+12:00 (Pacific/Auckland in summer, Tonga, Kiribati, Chatham).
+- Sun and Moon: Read the Python result by name instead of by line number, so a change in the script output can no longer shift every value silently.
+- Sun and Moon: Return the complete data set when Python is not installed — moon phase name, sun and moon azimuth and altitude — and leave the day length empty instead of `00:00` when the sun does not rise or set.
+
 ## 1.1.0
 ### Changed
 - Daily snapshots: Cache complete prayer calculations for each UTC date, with a 24-hour TTL.

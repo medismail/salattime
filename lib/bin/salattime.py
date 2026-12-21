@@ -9,7 +9,7 @@
 #
 #    To execute, run the command:
 
-#    python3 salattime.py latitude longitude [yyyy-mm-ddThh:mm:ssZ]
+#    python3 salattime.py latitude longitude midnightTime [yyyy-mm-ddThh:mm:ssZ]
 #
 import sys
 sys.dont_write_bytecode = True
