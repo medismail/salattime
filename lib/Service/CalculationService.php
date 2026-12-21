@@ -319,7 +319,7 @@ class CalculationService {
 				$date = new DateTime('today +1 day', $udtz);
 			} else {
 				$date = new DateTime('today', $udtz);
-            }
+			}
 			$sunMoonTimes = $this->getSunMoonCalcFallback($date, $p_settings, $textFormat_12_24, $mphase);
 		}
 		$sunMoonTimes['QiblaDirection'] = Calculation::get($p_settings['latitude'], $p_settings['longitude']);
@@ -522,6 +522,7 @@ class CalculationService {
 			(float)$p_settings['longitude'],
 			(float)$p_settings['elevation'],
 			(int)$hijri->get_day(),
+			'--timezone=' . $p_settings['timezone'],
 		];
 		$output = $this->runPythonScript($scriptPath, $args, 1);
 		if ($output !== null) {
@@ -627,11 +628,8 @@ class CalculationService {
 		if ($adjustments['Day'] == '') {
 			return;
 		}
-		if ($adjustments['NMA'] == '15') {
-			$hijri->tune($adjustments['Day'], '0');
-			return;
-		}
-		$hijri->tune($adjustments['Day'], $adjustments['NMA']);
+		$nma = (int)($adjustments['NMA'] ?? 0) % 15;
+		$hijri->tune($adjustments['Day'], $nma);
 	}
 
 	/**
@@ -693,6 +691,7 @@ class CalculationService {
 				(float)$p_settings['elevation'],
 				(string)$startDate->format('Y-m-d\TH:i:s.u\Z'),
 				(int)$hday,
+				'--timezone=' . $p_settings['timezone'],
 			];
 			$output = $this->runPythonScript($scriptPath, $args, 1);
 			$offsetDays = $output !== null ? (int)$output[0] : 0;
@@ -722,6 +721,7 @@ class CalculationService {
 					(float)$p_settings['elevation'],
 					(string)$effectstartDate->format('Y-m-d\TH:i:s.u\Z'),
 					(int)$hday,
+					'--timezone=' . $p_settings['timezone'],
 				];
 				$output = $this->runPythonScript($scriptPath, $args, 1);
 				$hday = $hday + ($output !== null ? (int)$output[0] : 0);
@@ -737,6 +737,7 @@ class CalculationService {
 							(float)$p_settings['elevation'],
 							(string)$curDate->format('Y-m-d\TH:i:s.u\Z'),
 							(int)$hday,
+							'--timezone=' . $p_settings['timezone'],
 						];
 						$output = $this->runPythonScript($scriptPath, $args, 1);
 						if ($output !== null && (int)$output[0]) {

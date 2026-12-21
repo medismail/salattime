@@ -77,14 +77,17 @@ class HijriBackgroundJob extends TimedJob {
 	protected function updateUserHijriDate($uid) {
 		$adjustments = $this->calculationService->getConfigAdjustments($uid);
 		$date = new DateTime('', new DateTimeZone('UTC'));
-		$curtime = strtotime($date->format('d-m-Y H:i:s'));
+		$curtime = $date->getTimestamp();
 		$hijri = new HijriDate($curtime, $this->l10n);
-		$hijri->tune($adjustments['Day'], $adjustments['NMA']);
+		$nmaValue = (int)($adjustments['NMA'] ?? 0);
+		$nma = $nmaValue % 15;
+		$method = intdiv($nmaValue, 15);
+		$hijri->tune($adjustments['Day'], $nma);
 		if ($hijri->get_day() == 29) {
 			$output = null;
 			$retval = null;
 			$date = new DateTime('today +1 day', new DateTimeZone('UTC'));
-			$p_settings = $this->calculationService->getConfigSettings($uid);  //$p_settings['timezone']
+			$p_settings = $this->calculationService->getConfigSettings($uid);
 			$pythonPath = Helper::getPythonBinaryPath(null, $this->calculationService->getAppDataFolder());
 			if ($pythonPath === null) {
 				return;
@@ -95,29 +98,30 @@ class HijriBackgroundJob extends TimedJob {
 				(float)$p_settings['elevation'],
 				$date->format('Y-m-d\TH:i:s.u\Z'),
 				30,
+				'--timezone=' . $p_settings['timezone'],
 			], $output, $retval, $pythonPath);
 			if ($retval !== 0 || !isset($output[0])) {
 				return;
 			}
 			$adjust = (int)$output[0];
-			$curtime = strtotime($date->format('d-m-Y H:i:s'));
+			$curtime = $date->getTimestamp();
 			$hijri = new HijriDate($curtime, $this->l10n);
-			$hijri->tune($adjustments['Day'], $adjustments['NMA']);
+			$hijri->tune($adjustments['Day'], $nma);
 			if (($adjust == 0) && ($hijri->get_day() == 1)) {
-				$adjustments['NMA'] = -$hijri->get_month();
+				$adjustments['NMA'] = -$hijri->get_month() - 15 * $method;
 				$this->calculationService->setConfigAdjustments($uid, $adjustments);
 			} elseif (($adjust == 1) && ($hijri->get_day() == 30)) {
-				$adjustments['NMA'] = $hijri->get_month();
+				$adjustments['NMA'] = $hijri->get_month() + 15 * $method;
 				$this->calculationService->setConfigAdjustments($uid, $adjustments);
 			}
 		} elseif ($hijri->get_day() == 1) {
-			if ($adjustments['NMA'] == $hijri->get_month()) {
+			if ($nma == $hijri->get_month()) {
 				$adjustments['Day'] = $adjustments['Day'] + 1;
-				$adjustments['NMA'] = 15;
+				$adjustments['NMA'] = 15 * ($method + 1);
 				$this->calculationService->setConfigAdjustments($uid, $adjustments);
-			} elseif ($adjustments['NMA'] == -$hijri->get_month()) {
+			} elseif ($nma == -$hijri->get_month()) {
 				$adjustments['Day'] = $adjustments['Day'] - 1;
-				$adjustments['NMA'] = 15;
+				$adjustments['NMA'] = 15 * ($method + 1);
 				$this->calculationService->setConfigAdjustments($uid, $adjustments);
 			}
 		}

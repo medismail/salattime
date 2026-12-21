@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2.0
+### Changed
+- Replaced the previous basic 14-hour Moon-age calculation with an astronomical crescent-visibility calculation based on the **Odeh criterion**.
+- The previous method determined the beginning of the Hijri month using the time difference between astronomical conjunction (new moon) and local sunset, with a fixed 14-hour threshold.
+- The new method evaluates crescent visibility using:
+  - ARCV (Arc of Vision).
+  - ARCL (Arc of Light).
+  - Crescent width (W).
+  - Moonset lag after local sunset.
+  - Estimated best observation time after sunset.
+- Implemented Odeh visibility zones:
+  - Zone A: Easily visible to the naked eye.
+  - Zone B: Visible to the naked eye under suitable conditions.
+  - Zone C: Requires optical aid.
+  - Zone D: Not visible according to the criterion.
+- Added configurable visibility levels:
+  - `naked`: Zones A.
+  - `possible`: Zones A and B (default).
+  - `optical`: Zones A, B and C.
+- Improved Hijri month-start calculation with enforcement of the 29/30-day month-length rule (minimum 29 days, maximum 30 days), including 30-day completion (Istikmal) when the selected visibility threshold is not reached.
+- Improved correction calculation to handle both sides of the 30-day Hijri month boundary.
+
 ## 1.1.1
 ### Fixed
 - Adhan notification: Use `UnknownNotificationException` when a notification is unknown or not due yet, instead of the deprecated `InvalidArgumentException` that made Nextcloud log a warning for every notification of the instance.

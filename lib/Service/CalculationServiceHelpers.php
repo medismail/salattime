@@ -264,7 +264,7 @@ trait CalculationServiceHelpers {
 			'Asr' => $this->normalizeInt($adjustments['Asr'] ?? 0, -120, 120),
 			'Maghrib' => $this->normalizeInt($adjustments['Maghrib'] ?? 0, -120, 120),
 			'Isha' => $this->normalizeInt($adjustments['Isha'] ?? 0, -120, 120),
-			'NMA' => $this->normalizeInt($adjustments['NMA'] ?? 0, -15, 15),
+			'NMA' => $this->normalizeInt($adjustments['NMA'] ?? 0, -45, 45),
 		];
 	}
 
