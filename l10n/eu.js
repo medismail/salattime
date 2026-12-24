@@ -1,9 +1,17 @@
 OC.L10N.register(
     "salattime",
     {
+    "End date was adjusted because it was before the start date." : "Amaiera-data doitu egin da hasiera-data baino lehenagokoa zelako.",
+    "The selected range is limited to 31 days." : "Hautatutako tartea 31 egunera mugatuta dago.",
     "Salat Time" : "Salat Ordua",
+    "Salat %s" : "%s salata",
+    "The Adhan for salat %1$s is at %2$s, the prayer time ends at %3$s." : "%1$s salaterako Adhanaren ordua %2$s da, eta otoitz-denbora amaitzeko ordua %3$s da.",
+    "Performing prayers is a duty on the believers at the appointed times." : "Otoitzak ezarritako orduetan egitea fededunen betebeharra da.",
+    "Today is: %1$s %2$s %3$s %4$s" : "Gaur: %1$s %2$s %3$s %4$s",
     "AM" : "AM",
     "PM" : "PM",
+    "Prayer Times" : "Otoitz-orduak",
+    "Hijri Date" : "Hijri data",
     "Ashura" : "Ashura",
     "Mawlid al-Nabi" : "Mawlid al-Nabi",
     "Lailat-ul-Miraj" : "Lailat-ul-Miraj",
@@ -33,6 +41,7 @@ OC.L10N.register(
     "Shawwal" : "Shawwal",
     "Dhu al-Qadah" : "Dhu al-Qadah",
     "Dhu al-Hijjah" : "Dhu al-Hijjah",
+    "The Adhan for salat %s." : "%s salaterako Adhana.",
     "H" : "H",
     "Unknown city" : "Hiri ezezaguna",
     "New Moon" : "Ilargi berria",
@@ -49,6 +58,8 @@ OC.L10N.register(
     "Salat" : "Salat",
     "Time" : "Noiz",
     "No result." : "Emaitzarik ez.",
-    "Error" : "Errorea"
+    "Error" : "Errorea",
+    "Show 5 times prayer." : "Erakutsi eguneko 5 otoitz-orduak.",
+    "# Salat Time\n * 5 Muslim daily prayer times\n * Hijri date with optional auto adjustment according to local observation capability\n * Qibla direction degrees and according to the sun and/or moon position\n * DAV Calendar Integration for prayer times and hijri date\n * Adhan notification\n * Widget on Dashboard\n * and much more useful information." : "# Salat Ordua\n * Musulmanen eguneko 5 otoitz-orduak\n * Hijri data, tokiko behaketa-gaitasunaren arabera aukerako doikuntza automatikoarekin\n * Qibla norabidearen graduak, eguzkiaren eta/edo ilargiaren posizioaren arabera\n * DAV egutegi-integrazioa otoitz-orduetarako eta hijri datarako\n * Adhan jakinarazpena\n * Paneleko trepeta\n * eta askoz informazio erabilgarri gehiago."
 },
 "nplurals=2; plural=(n != 1);");
